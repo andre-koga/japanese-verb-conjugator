@@ -17,6 +17,10 @@ export default function Footer() {
       <p className="text-sm">
         Donate to support the development of this app and other projects!
       </p>
+      <a className="koga-home mt-5" href="https://andrekoga.com/" target="_blank" rel="noopener noreferrer">
+        <img src="/koga-avatar.png" alt="" width="32" height="32" />
+        Visit KogaChat <span aria-hidden="true">↗</span>
+      </a>
     </footer>
   );
 }
