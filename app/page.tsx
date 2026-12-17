@@ -23,6 +23,8 @@ import {
 
 export default function Home() {
   const {
+    score,
+    totalQuestions,
     newQuestion,
     currentVerb,
     showOptionsMenu,
@@ -36,6 +38,7 @@ export default function Home() {
   const hasPracticeContent = currentVerb !== null;
 
   const handleClearStorage = () => {
+    if (!window.confirm("Reset all scores and practice settings?")) return;
     clearStorage();
     toast.success("All data has been cleared successfully", {
       description: "Settings and practice data have been reset to defaults",
@@ -44,17 +47,23 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen space-y-8">
+    <div className="space-y-6">
       <PageTitle title="日本語動詞活用練習" subtitle="Conjugation Practice" />
 
       <Tabs defaultValue="practice" className="w-full space-y-4">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid h-11 w-full grid-cols-3 [&_button]:text-xs sm:[&_button]:text-sm">
           <TabsTrigger value="practice">Practice</TabsTrigger>
           <TabsTrigger value="explanation">Explanation</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="practice" className="space-y-8 rounded-lg">
+        <TabsContent value="practice" className="space-y-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-7">
+          <div className="flex items-center justify-between gap-3 border-b pb-3 text-sm">
+            <h2 className="font-semibold">{showOptionsMenu ? "Practice settings" : "Conjugate the verb"}</h2>
+            <span role="status" className="text-muted-foreground tabular-nums">
+              {totalQuestions ? `${score}/${totalQuestions} correct · ${Math.round(score * 100 / totalQuestions)}%` : "No answers yet"}
+            </span>
+          </div>
           {/* Show options when showOptionsMenu is true */}
           {showOptionsMenu && (
             <>
@@ -105,7 +114,7 @@ export default function Home() {
                       ? "Start Practice"
                       : showOptionsMenu
                         ? "Continue Practice"
-                        : "Go Back"}
+                        : "Practice settings"}
                   </Button>
                 </div>
               </TooltipTrigger>

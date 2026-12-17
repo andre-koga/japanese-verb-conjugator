@@ -100,7 +100,7 @@ const useGameStore = create<GameState>()(
       // Add a function to check if the current selection is valid
       isSelectionValid: () => {
         const { selectedTenses, selectedPolarities, selectedFormalities } = get();
-        return isValidSelection(selectedTenses, selectedPolarities, selectedFormalities);
+        return get().enabledJLPTLevels.length > 0 && isValidSelection(selectedTenses, selectedPolarities, selectedFormalities);
       },
 
       newQuestion: () => {
@@ -113,7 +113,7 @@ const useGameStore = create<GameState>()(
         } = get();
 
         // Check if the current selection is valid
-        if (!isValidSelection(selectedTenses, selectedPolarities, selectedFormalities)) {
+        if (!enabledJLPTLevels.length || !isValidSelection(selectedTenses, selectedPolarities, selectedFormalities)) {
           return; // Don't proceed if the selection is invalid
         }
 
@@ -225,7 +225,7 @@ const useGameStore = create<GameState>()(
 
       checkAnswer: (answer) => {
         const { currentVerb, tense, polarity, formality } = get();
-        if (!currentVerb) return;
+        if (!currentVerb || get().showAnswer) return;
 
         // Get the correct conjugation using the conjugator
         const form: ConjugationForm = { tense, polarity, formality };

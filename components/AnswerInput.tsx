@@ -22,22 +22,13 @@ export default function AnswerInput() {
   } = useGameStore();
 
   useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [currentVerb]);
-
-  useEffect(() => {
-    if (isCorrect || showAnswer) {
-      setTimeout(() => {
-        buttonRef.current?.focus();
-      }, 100);
-    }
-  }, [isCorrect, showAnswer]);
+    if (isCorrect || showAnswer) buttonRef.current?.focus();
+    else inputRef.current?.focus();
+  }, [currentVerb, isCorrect, showAnswer]);
 
   const handleSubmit = () => {
     if (!isCorrect && !showAnswer && currentAnswer.trim()) {
-      checkAnswer(currentAnswer);
+      checkAnswer(currentAnswer.trim());
     } else if (isCorrect || showAnswer) {
       newQuestion();
     }
@@ -50,7 +41,7 @@ export default function AnswerInput() {
 
   if (!currentVerb) return null;
 
-  const hiraganaValue = toHiragana(currentAnswer);
+  const hiraganaValue = toHiragana(currentAnswer.trim());
   const hasNonHiragana = /[^ぁ-んー]/.test(hiraganaValue);
   const canSubmit = !hasNonHiragana && currentAnswer.trim();
 
@@ -62,19 +53,21 @@ export default function AnswerInput() {
             ref={inputRef}
             type="text"
             className={cn(
-              "w-full rounded-md border p-2 text-center text-lg",
+              "min-w-0 flex-1 rounded-md border p-2 text-center text-lg",
               showAnswer && (isCorrect ? "border-correct" : "border-incorrect"),
             )}
-            placeholder="Type your answer here..."
+            aria-label="Your answer in romaji or hiragana"
+            placeholder="Romaji or hiragana"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={currentAnswer}
             onChange={handleInputChange}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                if (canSubmit && !isCorrect && !showAnswer) {
-                  handleSubmit();
-                } else if (isCorrect || showAnswer) {
-                  handleSubmit();
-                }
+              if (e.nativeEvent.isComposing || e.keyCode === 229 || e.repeat) return;
+              if (e.key === "Enter" && canSubmit) {
+                e.preventDefault();
+                handleSubmit();
               }
             }}
             disabled={isCorrect || showAnswer}
@@ -83,24 +76,23 @@ export default function AnswerInput() {
             ref={buttonRef}
             onClick={handleSubmit}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleSubmit();
-              }
+              if (e.repeat && e.key === "Enter") e.preventDefault();
             }}
             disabled={!canSubmit && !isCorrect && !showAnswer}
             className={cn(
-              "focus:!border-foreground/60 border-2 border-transparent px-6",
+              "focus:!border-foreground/60 border-2 border-transparent px-3 sm:px-6",
               isCorrect && "bg-correct hover:bg-correct/80",
               !isCorrect && showAnswer && "bg-incorrect hover:bg-incorrect/80",
             )}
-            tabIndex={0}
+            
           >
+            {showAnswer || isCorrect ? "Next" : "Check"}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
         {hiraganaValue && !isCorrect && !showAnswer && (
           <p className="text-muted-foreground mt-2 text-center text-sm">
-            {hiraganaValue}
+            {hasNonHiragana ? "Finish typing in romaji or hiragana" : hiraganaValue}
           </p>
         )}
       </div>

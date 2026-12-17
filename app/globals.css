@@ -50,7 +50,7 @@
   --card-foreground: var(--color-slate-800);
   --popover: var(--color-slate-100);
   --popover-foreground: var(--color-slate-800);
-  --primary: var(--color-slate-900);
+  --primary: var(--color-indigo-700);
   --primary-foreground: var(--color-white);
   --secondary: var(--color-slate-600);
   --secondary-foreground: var(--color-white);
@@ -84,7 +84,7 @@
   --card-foreground: var(--color-zinc-300);
   --popover: var(--color-zinc-800);
   --popover-foreground: var(--color-zinc-300);
-  --primary: var(--color-zinc-300);
+  --primary: var(--color-indigo-300);
   --primary-foreground: var(--color-zinc-900);
   --secondary: var(--color-zinc-600);
   --secondary-foreground: var(--color-zinc-900);
