@@ -15,10 +15,14 @@ export const imperativeRules: Map<ConjugationForm, ConjugationRule[]> = new Map(
       },
       [
         {
-          transform: (verb: JapaneseVerb) =>
-            verb.type === "ichidan"
+          transform: (verb: JapaneseVerb) => {
+            if (verb.conjugation === "honorific" || verb.conjugation === "kureru") {
+              return getVerbStem(verb, "i");
+            }
+            return verb.type === "ichidan"
               ? addVerbEnding(getVerbStem(verb, "i"), "ろ")
-              : addVerbEnding(getVerbStem(verb, "e"), "ろ"),
+              : getVerbStem(verb, "e");
+          },
         },
       ],
     ],
@@ -44,9 +48,7 @@ export const imperativeRules: Map<ConjugationForm, ConjugationRule[]> = new Map(
       [
         {
           transform: (verb: JapaneseVerb) =>
-            verb.type === "ichidan"
-              ? addVerbEnding(getVerbStem(verb, "i"), "るな")
-              : addVerbEnding(getVerbStem(verb, "a"), "な"),
+            addVerbEnding([verb.dictionary, verb.kana], "な"),
         },
       ],
     ],

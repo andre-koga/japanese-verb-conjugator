@@ -120,6 +120,7 @@
   --n3-color: var(--color-green-300);
   --n2-color: var(--color-amber-200);
   --n1-color: var(--color-fuchsia-300);
+  --common-color: var(--color-teal-200);
 }
 .dark {
   --correct-color: var(--color-green-500);
@@ -129,6 +130,7 @@
   --n3-color: var(--color-green-700);
   --n2-color: var(--color-amber-700);
   --n1-color: var(--color-fuchsia-700);
+  --common-color: var(--color-teal-700);
 }
 
 @theme inline {
@@ -139,6 +141,7 @@
   --color-n3: var(--n3-color);
   --color-n2: var(--n2-color);
   --color-n1: var(--n1-color);
+  --color-common: var(--common-color);
 }
 
 @layer base {

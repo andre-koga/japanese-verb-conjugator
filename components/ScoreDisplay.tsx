@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { useGameStore } from "@/stores/gameStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -109,6 +111,7 @@ export default function ScoreDisplay() {
     tenseStats,
     polarityStats,
     formalityStats,
+    clearStorage,
   } = useGameStore();
 
   // Don't render if practice hasn't started yet
@@ -176,6 +179,21 @@ export default function ScoreDisplay() {
           <StatsChart data={formalityData} title="Performance by Formality" />
         </TabsContent>
       </Tabs>
+      <div className="mt-12 flex flex-col items-center">
+        <Button variant="destructive" onClick={() => {
+          if (!window.confirm("Reset all scores and practice settings?")) return;
+          clearStorage();
+          toast.success("All data has been cleared successfully", {
+            description: "Settings and practice data have been reset to defaults",
+            duration: 3000,
+          });
+        }}>
+          Clear All Saved Data
+        </Button>
+        <p className="text-muted-foreground mt-2 text-center text-xs">
+          This will reset all settings and scores to default values.
+        </p>
+      </div>
     </div>
   );
 }

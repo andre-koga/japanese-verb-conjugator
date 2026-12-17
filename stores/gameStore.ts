@@ -3,15 +3,16 @@ import { persist } from "zustand/middleware";
 import type {
   Formality,
   JLPTLevel,
+  VerbCategory,
   Polarity,
   Tense,
   ConjugationForm,
   GameState,
 } from "@/lib/types";
+import { normalizeAnswer } from "@/lib/utils";
 import { conjugate, checkAnswer } from "@/lib/conjugation";
 import { initialState } from "@/lib/config/gameConfig";
 import { allVerbs } from "@/lib/jlpt-verbs";
-import { toHiragana } from "hepburn";
 import { tenseOptions } from "@/lib/verbOptions";
 
 // Helper function to check if the current selection is valid
@@ -88,8 +89,13 @@ const useGameStore = create<GameState>()(
       setFormality: (formality: Formality) => set({ formality }),
 
       setJLPTLevel: (level: JLPTLevel) => set({ JLPTLevel: level }),
-      setEnabledJLPTLevels: (levels: JLPTLevel[]) =>
-        set({ enabledJLPTLevels: levels }),
+      setEnabledJLPTLevels: (levels: VerbCategory[]) =>
+        set((state) => ({
+          enabledJLPTLevels: levels,
+          ...(state.currentVerb?.JLPTLevel && !levels.includes(state.currentVerb.JLPTLevel)
+            ? { currentVerb: null, currentAnswer: "", isCorrect: false, showAnswer: false }
+            : {}),
+        })),
 
       setShowOptionsMenu: (show: boolean) => set({ showOptionsMenu: show }),
       toggleOptionsMenu: () =>
@@ -227,15 +233,12 @@ const useGameStore = create<GameState>()(
         const { currentVerb, tense, polarity, formality } = get();
         if (!currentVerb || get().showAnswer) return;
 
-        // Get the correct conjugation using the conjugator
         const form: ConjugationForm = { tense, polarity, formality };
-        const correctAnswerKana = conjugate(currentVerb, form)[1];
-
-        // Convert the input to hiragana before comparison
-        const convertedAnswer = toHiragana(answer);
-
-        // Check if the answer is correct using the sophisticated check
-        const isCorrect = checkAnswer(correctAnswerKana, convertedAnswer);
+        const correctAnswers = conjugate(currentVerb, form);
+        const normalizedAnswer = normalizeAnswer(answer);
+        const isCorrect = correctAnswers.some((expected) =>
+          checkAnswer(normalizeAnswer(expected), normalizedAnswer),
+        );
 
         set((state) => ({
           isCorrect,

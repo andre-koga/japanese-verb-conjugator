@@ -17,7 +17,7 @@ export const conditionalRules: Map<ConjugationForm, ConjugationRule[]> =
       [
         {
           transform: (verb: JapaneseVerb) =>
-            addVerbEnding(getVerbStem(verb, "e"), "れば"),
+            addVerbEnding(getVerbStem(verb, "e"), verb.type === "ichidan" ? "れば" : "ば"),
         },
       ],
     ],
@@ -30,7 +30,7 @@ export const conditionalRules: Map<ConjugationForm, ConjugationRule[]> =
       [
         {
           transform: (verb: JapaneseVerb) =>
-            addVerbEnding(getVerbStem(verb, "e"), "れば"),
+            addVerbEnding(getVerbStem(verb, "e"), verb.type === "ichidan" ? "れば" : "ば"),
         },
       ],
     ],
@@ -70,12 +70,8 @@ export const conditionalRules: Map<ConjugationForm, ConjugationRule[]> =
       },
       [
         {
-          transform: (verb: JapaneseVerb) => {
-            const stems = getVerbStem(verb, "te");
-            const dictionaryStem = stems[0].slice(0, -1);
-            const kanaStem = stems[1].slice(0, -1);
-            return addVerbEnding([dictionaryStem, kanaStem], "たら");
-          },
+          transform: (verb: JapaneseVerb) =>
+            addVerbEnding(getVerbStem(verb, "ta"), "ら"),
         },
       ],
     ],
@@ -87,12 +83,8 @@ export const conditionalRules: Map<ConjugationForm, ConjugationRule[]> =
       },
       [
         {
-          transform: (verb: JapaneseVerb) => {
-            const stems = getVerbStem(verb, "te");
-            const dictionaryStem = stems[0].slice(0, -1);
-            const kanaStem = stems[1].slice(0, -1);
-            return addVerbEnding([dictionaryStem, kanaStem], "たら");
-          },
+          transform: (verb: JapaneseVerb) =>
+            addVerbEnding(getVerbStem(verb, "ta"), "ら"),
         },
       ],
     ],

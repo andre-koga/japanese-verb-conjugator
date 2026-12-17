@@ -1,6 +1,6 @@
-export type VerbType = "godan" | "ichidan";
+export type VerbType = "godan" | "ichidan" | "irregular";
 
-export type Transitivity = "transitive" | "intransitive";
+export type Transitivity = "transitive" | "intransitive" | "both" | "unspecified";
 
 // Create a type for the conjugation form
 export interface ConjugationForm {
@@ -19,15 +19,18 @@ export type GodanVowel = "a" | "i" | "u" | "e" | "o" | "te" | "ta";
 
 export type JLPTLevel = "N5" | "N4" | "N3" | "N2" | "N1";
 
-export type JLPTLevelData = {
-  id: JLPTLevel;
+export type VerbCategory = JLPTLevel | "COMMON";
+
+export type VerbCategoryData = {
+  id: VerbCategory;
   label: string;
   difficulty:
   | "Beginner"
   | "Basic"
   | "Intermediate"
   | "Pre-Advanced"
-  | "Advanced";
+  | "Advanced"
+  | "Everyday Japanese";
   description: string;
 };
 
@@ -51,9 +54,10 @@ export interface JapaneseVerb {
   dictionary: string;
   kana: string;
   meaning: string;
-  type: "godan" | "ichidan" | "irregular";
-  transitivity: "transitive" | "intransitive" | "both";
-  JLPTLevel?: JLPTLevel;
+  type: VerbType;
+  transitivity: Transitivity;
+  JLPTLevel?: VerbCategory;
+  conjugation?: "suru" | "kuru" | "iku" | "u-onbin" | "honorific" | "kureru";
   irregularForms?: Partial<Record<FormKey, [string, string]>>;
 }
 
@@ -89,7 +93,7 @@ export interface GameStateVariables {
   selectedFormalities: Formality[];
   formality: Formality;
   JLPTLevel: JLPTLevel;
-  enabledJLPTLevels: JLPTLevel[];
+  enabledJLPTLevels: VerbCategory[];
   showOptionsMenu: boolean;
   currentVerb: JapaneseVerb | null;
   isCorrect: boolean;
@@ -112,7 +116,7 @@ export interface GameState extends GameStateVariables {
   setSelectedFormalities: (formalities: Formality[]) => void;
   setFormality: (formality: Formality) => void;
   setJLPTLevel: (level: JLPTLevel) => void;
-  setEnabledJLPTLevels: (levels: JLPTLevel[]) => void;
+  setEnabledJLPTLevels: (levels: VerbCategory[]) => void;
   setShowOptionsMenu: (show: boolean) => void; // Set options visibility
   toggleOptionsMenu: () => void; // Toggle options visibility
   newQuestion: () => void;

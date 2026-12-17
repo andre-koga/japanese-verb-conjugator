@@ -209,6 +209,12 @@ export const formalityOptions: FormalityOption[] = [
 
 export const verbTypeOptions: VerbTypeOption[] = [
   {
+    id: "irregular",
+    label: "Irregular",
+    description: "不規則活用",
+    longDescription: "These verbs have their own conjugation patterns, such as する and 来る."
+  },
+  {
     id: "godan",
     label: "Godan",
     description: "五段活用",
@@ -223,6 +229,18 @@ export const verbTypeOptions: VerbTypeOption[] = [
 ];
 
 export const transitivityOptions: TransitivityOption[] = [
+  {
+    id: "both",
+    label: "Transitive and intransitive",
+    description: "自・他動詞",
+    longDescription: "This verb can be used with or without a direct object, depending on the meaning."
+  },
+  {
+    id: "unspecified",
+    label: "Unspecified",
+    description: "—",
+    longDescription: "The source does not specify the transitivity of this entry."
+  },
   {
     id: "transitive",
     label: "Transitive",

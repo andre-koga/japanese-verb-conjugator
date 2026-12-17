@@ -3,8 +3,7 @@
 import { useRef, useEffect } from "react";
 import { useGameStore } from "@/stores/gameStore";
 import { Input } from "@/components/ui/input";
-import { toHiragana } from "hepburn";
-import { cn } from "@/lib/utils";
+import { cn, normalizeAnswer } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
@@ -41,9 +40,8 @@ export default function AnswerInput() {
 
   if (!currentVerb) return null;
 
-  const hiraganaValue = toHiragana(currentAnswer.trim());
-  const hasNonHiragana = /[^ぁ-んー]/.test(hiraganaValue);
-  const canSubmit = !hasNonHiragana && currentAnswer.trim();
+  const normalizedAnswer = normalizeAnswer(currentAnswer);
+  const canSubmit = /^[ぁ-ゖ一-鿿々ー]+$/.test(normalizedAnswer);
 
   return (
     <div className="mb-6">
@@ -56,8 +54,8 @@ export default function AnswerInput() {
               "min-w-0 flex-1 rounded-md border p-2 text-center text-lg",
               showAnswer && (isCorrect ? "border-correct" : "border-incorrect"),
             )}
-            aria-label="Your answer in romaji or hiragana"
-            placeholder="Romaji or hiragana"
+            aria-label="Your answer in kanji, kana or romaji"
+            placeholder="Kanji, kana or romaji"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -90,9 +88,9 @@ export default function AnswerInput() {
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
-        {hiraganaValue && !isCorrect && !showAnswer && (
+        {normalizedAnswer && !isCorrect && !showAnswer && (
           <p className="text-muted-foreground mt-2 text-center text-sm">
-            {hasNonHiragana ? "Finish typing in romaji or hiragana" : hiraganaValue}
+            {canSubmit ? normalizedAnswer : "Finish typing in Japanese or romaji."}
           </p>
         )}
       </div>

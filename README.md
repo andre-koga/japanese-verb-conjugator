@@ -67,12 +67,35 @@ pnpm run dev
 
 ## Future Enhancements
 
-- Add more verbs to the database
 - Support for compound conjugations (e.g., てしまう, ておく)
 - Practice modes (quiz, timed challenges)
 - User accounts to save progress
 - Pronunciation audio for verbs and their conjugations
 - Add explanations about conjugation rules
+
+## Verb catalog
+
+Verb drills and reference pages cover N5 through N1 and a Common category. JLPT
+labels use community estimates from [OpenJLPT](https://github.com/evanclan/OpenJLPT),
+based on [Jonathan Waller's JLPT lists](https://www.tanos.co.uk/jlpt/). The Common
+category includes verbs marked common in [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html)
+whose entries are outside those reference lists. The original N5 collection is
+retained. The generated catalog omits archaic senses and inflection patterns the
+drill engine does not support.
+
+The generated `lib/jlpt-verbs/catalog-*.json` files adapt and redistribute
+vocabulary from OpenJLPT and JMdict (Electronic Dictionary Research and Development
+Group) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Changes include selecting verb entries and senses, deriving dictionary forms for
+する verbs, and mapping dictionary tags to the app's conjugation classes.
+
+To refresh the catalog, unpack [OpenJLPT's vocabulary JSON at 0d1d341](https://github.com/evanclan/OpenJLPT/tree/0d1d3410bec90bd4098a7c72de820543cb4f707c/data/json/vocab)
+and the English JSON from [jmdict-simplified 3.6.2+20261215195728](https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261215195728),
+then run:
+
+```bash
+python3 scripts/generate-verb-catalog.py /path/to/openjlpt/data/json/vocab /path/to/jmdict-eng.json
+```
 
 ## License
 

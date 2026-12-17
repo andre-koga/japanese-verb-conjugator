@@ -1,28 +1,23 @@
-export * from "./list-n5";
-export * from "./list-n4";
-export * from "./list-n3";
-export * from "./list-n2";
-export * from "./list-n1";
-
+import type { JapaneseVerb, VerbCategory } from "@/lib/types";
 import { N5Verbs } from "./list-n5";
-import { N4Verbs } from "./list-n4";
-import { N3Verbs } from "./list-n3";
-import { N2Verbs } from "./list-n2";
-import { N1Verbs } from "./list-n1";
-import type { JapaneseVerb, JLPTLevel } from "@/lib/types";
+import n5 from "./catalog-n5.json";
+import n4 from "./catalog-n4.json";
+import n3 from "./catalog-n3.json";
+import n2 from "./catalog-n2.json";
+import n1 from "./catalog-n1.json";
+import common from "./catalog-common.json";
 
-// Sort helper function to ensure all verb lists are alphabetically sorted by dictionary form
-function sortVerbs(verbs: JapaneseVerb[], level: string): JapaneseVerb[] {
-  return [...verbs]
-    .map(verb => ({ ...verb, JLPTLevel: level as JLPTLevel }))
-    .sort((a, b) => a.dictionary.localeCompare(b.dictionary));
+function withCategory(verbs: JapaneseVerb[], category: VerbCategory): JapaneseVerb[] {
+  return verbs
+    .map((verb) => ({ ...verb, JLPTLevel: category }))
+    .sort((a, b) => a.kana.localeCompare(b.kana, "ja"));
 }
 
-// Export consistently sorted verb lists
-export const allVerbs = {
-  N5: sortVerbs(N5Verbs, "N5"),
-  N4: sortVerbs(N4Verbs, "N4"),
-  N3: sortVerbs(N3Verbs, "N3"),
-  N2: sortVerbs(N2Verbs, "N2"),
-  N1: sortVerbs(N1Verbs, "N1"),
+export const allVerbs: Record<VerbCategory, JapaneseVerb[]> = {
+  N5: withCategory([...N5Verbs, ...(n5 as JapaneseVerb[])], "N5"),
+  N4: withCategory(n4 as JapaneseVerb[], "N4"),
+  N3: withCategory(n3 as JapaneseVerb[], "N3"),
+  N2: withCategory(n2 as JapaneseVerb[], "N2"),
+  N1: withCategory(n1 as JapaneseVerb[], "N1"),
+  COMMON: withCategory(common as JapaneseVerb[], "COMMON"),
 };

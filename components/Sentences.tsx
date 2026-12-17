@@ -1,18 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { toHiragana } from "hepburn";
+import { verbCategories } from "@/lib/config/selectorConst";
+import { normalizeAnswer } from "@/lib/utils";
 import { sentences } from "@/lib/sentences";
 import { Button } from "@/components/ui/button";
 
 type Grade = { verb: boolean; form: boolean; note: string };
-const levels = ["All", "N5", "N4", "N3"];
-const kana = (s: string) => s.normalize("NFKC").trim()
-  .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
-function convert(s: string) {
-  const cleaned = kana(s);
-  return /^[a-z' -]+$/i.test(cleaned) ? toHiragana(cleaned.toLowerCase()) : cleaned;
-}
+const levels = ["All", ...verbCategories.map(({ label }) => label)];
 
 export default function Sentences({ ai }: { ai: boolean }) {
   const [level, setLevel] = useState("All");
@@ -28,7 +23,7 @@ export default function Sentences({ ai }: { ai: boolean }) {
   const [offline, setOffline] = useState(false);
   const id = order[index];
   const item = sentences[id];
-  const input = convert(draft);
+  const input = normalizeAnswer(draft);
   const ok = grade?.verb && grade.form;
   const done = ok || revealed;
   const valid = /^[ぁ-ゖ一-鿿々ー]{1,36}$/.test(input);

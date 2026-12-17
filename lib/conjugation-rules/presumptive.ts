@@ -44,7 +44,7 @@ export const presumptiveRules: Map<ConjugationForm, ConjugationRule[]> = new Map
       [
         {
           transform: (verb: JapaneseVerb) =>
-            addVerbEnding(getVerbStem(verb, "a"), "ないで"),
+            addVerbEnding(getVerbStem(verb, "a"), "ないだろう"),
         },
       ],
     ],
@@ -57,7 +57,7 @@ export const presumptiveRules: Map<ConjugationForm, ConjugationRule[]> = new Map
       [
         {
           transform: (verb: JapaneseVerb) =>
-            addVerbEnding(getVerbStem(verb, "a"), "ないでください"),
+            addVerbEnding(getVerbStem(verb, "a"), "ないでしょう"),
         },
       ],
     ],

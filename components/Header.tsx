@@ -4,17 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import LightSwitch from "@/components/LightSwitch";
+import { verbCategories } from "@/lib/config/selectorConst";
 import { usePathname } from "next/navigation";
 
 export default function Header() {
   const pathname = usePathname();
-
-  const isActive = (path: string) => {
-    if (path === "/") {
-      return pathname === path;
-    }
-    return pathname.startsWith(path);
-  };
 
   return (
     <header>
@@ -28,41 +22,23 @@ export default function Header() {
               <Image src="/koga-icon.png" unoptimized alt="" width={32} height={32} />
               <span className="text-xl font-bold">日本語動詞活用練習</span>
             </Link>
-            <div className="flex items-center gap-1">
-              <Button variant={isActive("/") ? "default" : "ghost"} size="sm">
-                <Link href="/">Practice</Link>
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <Button asChild variant={pathname === "/" ? "default" : "ghost"} size="sm">
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+                  Practice
+                </Link>
               </Button>
-              <Button
-                variant={isActive("/jlpt/n5") ? "default" : "ghost"}
-                size="sm"
-              >
-                <Link href="/jlpt/n5">N5</Link>
-              </Button>
-              <Button
-                variant={isActive("/jlpt/n4") ? "default" : "ghost"}
-                size="sm"
-              >
-                <Link href="/jlpt/n4">N4</Link>
-              </Button>
-              <Button
-                variant={isActive("/jlpt/n3") ? "default" : "ghost"}
-                size="sm"
-              >
-                <Link href="/jlpt/n3">N3</Link>
-              </Button>
-              <Button
-                variant={isActive("/jlpt/n2") ? "default" : "ghost"}
-                size="sm"
-              >
-                <Link href="/jlpt/n2">N2</Link>
-              </Button>
-              <Button
-                variant={isActive("/jlpt/n1") ? "default" : "ghost"}
-                size="sm"
-              >
-                <Link href="/jlpt/n1">N1</Link>
-              </Button>
-              <div className="w-1" />
+              {verbCategories.map(({ id, label }) => {
+                const href = `/jlpt/${id.toLowerCase()}`;
+                const active = pathname.toLowerCase() === href;
+                return (
+                  <Button asChild key={id} variant={active ? "default" : "ghost"} size="sm">
+                    <Link href={href} aria-current={active ? "page" : undefined}>
+                      {label}
+                    </Link>
+                  </Button>
+                );
+              })}
               <LightSwitch />
             </div>
           </div>

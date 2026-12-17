@@ -122,7 +122,7 @@ export const basicRules: Map<ConjugationForm, ConjugationRule[]> = new Map([
     [
       {
         transform: (verb: JapaneseVerb) =>
-          addVerbEnding(getVerbStem(verb, "te"), "て"),
+          getVerbStem(verb, "te"),
       },
     ],
   ],

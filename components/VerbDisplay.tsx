@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { cn, JLPTColor } from "@/lib/utils";
+import { transitivityLabels, verbCategories, verbTypeLabels } from "@/lib/config/selectorConst";
 import { conjugate } from "@/lib/conjugation";
 import {
   Tooltip,
@@ -48,14 +49,14 @@ export default function VerbDisplay() {
               <Badge
                 className={`${JLPTColor(currentVerb.JLPTLevel)} text-primary`}
               >
-                {currentVerb.JLPTLevel}
+                {verbCategories.find(({ id }) => id === currentVerb.JLPTLevel)?.label}
               </Badge>
             )}
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Badge variant="outline">
-                    {currentVerb.type === "godan" ? "五段" : "一段"}
+                    {verbTypeLabels[currentVerb.type]}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-72">
@@ -72,9 +73,7 @@ export default function VerbDisplay() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Badge variant="outline">
-                    {currentVerb.transitivity === "transitive"
-                      ? "他動詞"
-                      : "自動詞"}
+                    {transitivityLabels[currentVerb.transitivity]}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-72">

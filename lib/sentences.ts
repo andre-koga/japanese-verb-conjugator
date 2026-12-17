@@ -298,5 +298,185 @@ export const sentences = [
     "answer": "知られて",
     "kana": "しられて",
     "note": "The passive 知られる becomes 知られて."
+  },
+  {
+    "level": "N2",
+    "text": "急な都合で予約を＿。",
+    "meaning": "I canceled my reservation because something came up.",
+    "form": "Polite past",
+    "verb": "取り消す",
+    "answer": "取り消しました",
+    "kana": "とりけしました",
+    "note": "Change the final す to し and add ました."
+  },
+  {
+    "level": "N2",
+    "text": "彼女がその仕事を＿くれた。",
+    "meaning": "She took on the job for us.",
+    "form": "て form",
+    "verb": "引き受ける",
+    "answer": "引き受けて",
+    "kana": "ひきうけて",
+    "note": "Replace る with て before くれた."
+  },
+  {
+    "level": "N2",
+    "text": "この色なら遠くからでも＿。",
+    "meaning": "This color will stand out even from far away.",
+    "form": "Polite nonpast",
+    "verb": "目立つ",
+    "answer": "目立ちます",
+    "kana": "めだちます",
+    "note": "Change つ to ち and add ます."
+  },
+  {
+    "level": "N2",
+    "text": "もう一度、計画を＿方がいい。",
+    "meaning": "We should review the plan one more time.",
+    "form": "Plain past before 方がいい",
+    "verb": "見直す",
+    "answer": "見直した",
+    "kana": "みなおした",
+    "note": "Change す to した before 方がいい."
+  },
+  {
+    "level": "N2",
+    "text": "彼はすぐに新しい職場に＿。",
+    "meaning": "He quickly fit in at his new workplace.",
+    "form": "Plain past",
+    "verb": "溶け込む",
+    "answer": "溶け込んだ",
+    "kana": "とけこんだ",
+    "note": "The ending む becomes んだ."
+  },
+  {
+    "level": "N2",
+    "text": "作業を＿よう、ここでは静かにしてください。",
+    "meaning": "Please stay quiet here so you don't disrupt the work.",
+    "form": "Plain negative",
+    "verb": "妨げる",
+    "answer": "妨げない",
+    "kana": "さまたげない",
+    "note": "Replace る with ない before よう."
+  },
+  {
+    "level": "N1",
+    "text": "新しい証拠がこれまでの定説を＿。",
+    "meaning": "The new evidence overturned the prevailing theory.",
+    "form": "Polite past",
+    "verb": "覆す",
+    "answer": "覆しました",
+    "kana": "くつがえしました",
+    "note": "Change す to し and add ました."
+  },
+  {
+    "level": "N1",
+    "text": "十年前からこの研究に＿。",
+    "meaning": "I have been involved in this research for ten years.",
+    "form": "Polite progressive",
+    "verb": "携わる",
+    "answer": "携わっています",
+    "kana": "たずさわっています",
+    "note": "The て form is 携わって. Add います for ongoing involvement."
+  },
+  {
+    "level": "N1",
+    "text": "大雪で物資の輸送が＿いる。",
+    "meaning": "Transport of supplies is being delayed by heavy snow.",
+    "form": "て form",
+    "verb": "滞る",
+    "answer": "滞って",
+    "kana": "とどこおって",
+    "note": "Change る to って before いる."
+  },
+  {
+    "level": "N1",
+    "text": "帰りに本屋に＿、この本を見つけた。",
+    "meaning": "I stopped by a bookstore on my way home and found this book.",
+    "form": "て form",
+    "verb": "立ち寄る",
+    "answer": "立ち寄って",
+    "kana": "たちよって",
+    "note": "Change る to って to connect the two actions."
+  },
+  {
+    "level": "N1",
+    "text": "申し込みの締め切りを＿ように気をつけて。",
+    "meaning": "Be careful not to overlook the application deadline.",
+    "form": "Plain negative",
+    "verb": "見落とす",
+    "answer": "見落とさない",
+    "kana": "みおとさない",
+    "note": "Change す to さ and add ない before ように."
+  },
+  {
+    "level": "N1",
+    "text": "予備の電源に＿、装置は再び動き出した。",
+    "meaning": "Once we switched to backup power, the device started running again.",
+    "form": "たら conditional",
+    "verb": "切り替える",
+    "answer": "切り替えたら",
+    "kana": "きりかえたら",
+    "note": "Replace る with たら to say what happened after the switch."
+  },
+  {
+    "level": "Common",
+    "text": "今の説明をもっと簡単な言葉で＿ください。",
+    "meaning": "Please rephrase that explanation in simpler words.",
+    "form": "て form",
+    "verb": "言い換える",
+    "answer": "言い換えて",
+    "kana": "いいかえて",
+    "note": "Replace る with て before ください."
+  },
+  {
+    "level": "Common",
+    "text": "あの忙しい時期を何とか＿。",
+    "meaning": "We somehow got through that busy period.",
+    "form": "Plain past",
+    "verb": "乗り切る",
+    "answer": "乗り切った",
+    "kana": "のりきった",
+    "note": "This is a godan verb. Change る to った."
+  },
+  {
+    "level": "Common",
+    "text": "送る前にメールをもう一度＿方がいい。",
+    "meaning": "You should read the email over once more before sending it.",
+    "form": "Plain past before 方がいい",
+    "verb": "読み返す",
+    "answer": "読み返した",
+    "kana": "よみかえした",
+    "note": "Change す to した before 方がいい."
+  },
+  {
+    "level": "Common",
+    "text": "商店街では閉店が＿。",
+    "meaning": "Shops in the shopping district are closing one after another.",
+    "form": "Polite progressive",
+    "verb": "相次ぐ",
+    "answer": "相次いでいます",
+    "kana": "あいついでいます",
+    "note": "Change ぐ to いで and add います."
+  },
+  {
+    "level": "Common",
+    "text": "かばんに服を＿すぎて、ファスナーが閉まらない。",
+    "meaning": "I stuffed so many clothes into my bag that the zipper won't close.",
+    "form": "Stem before すぎる",
+    "verb": "詰め込む",
+    "answer": "詰め込み",
+    "kana": "つめこみ",
+    "note": "Change む to み before すぎる."
+  },
+  {
+    "level": "Common",
+    "text": "修正が必要なので、書類を担当者に＿。",
+    "meaning": "I sent the document back to the person in charge because it needs corrections.",
+    "form": "Polite past",
+    "verb": "差し戻す",
+    "answer": "差し戻しました",
+    "kana": "さしもどしました",
+    "note": "Change す to し and add ました."
   }
 ];

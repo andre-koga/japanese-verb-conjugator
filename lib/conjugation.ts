@@ -1,47 +1,46 @@
 import type {
   JapaneseVerb,
-  JLPTLevel,
   GodanVowel,
   ConjugationForm,
 } from "@/lib/types";
+import { conjugateIrregular } from "@/lib/conjugation-rules/irregular";
 import { allRules } from "@/lib/conjugation-rules";
 import { allVerbs } from "@/lib/jlpt-verbs";
 import { useGameStore } from "@/stores/gameStore";
 import { getFormKey } from "@/lib/types";
-import { getKanaForVowel, getTeTaKana, type VowelChange } from "@/lib/kana-mappings";
+import { getKanaForVowel, getTeTaKana } from "@/lib/kana-mappings";
 
 export function getVerbStem(
   verb: JapaneseVerb,
-  godanVowel?: GodanVowel,
-  irregularStem?: (
-    verb: JapaneseVerb,
-    godanVowel?: GodanVowel,
-  ) => [string, string],
+  godanVowel: GodanVowel,
 ): [string, string] {
-  if (verb.type === "irregular" && irregularStem) {
-    return irregularStem(verb, godanVowel);
-  } else if (verb.type === "ichidan") {
-    const stem: [string, string] = [verb.dictionary.slice(0, -1), verb.kana.slice(0, -1)]; // Remove the final 'る'
-    if (godanVowel === "te") {
-      return [stem[0] + "て", stem[1] + "て"];
-    }
-    return stem;
-  } else if (verb.type === "godan") {
-    const lastChar = verb.kana.slice(-1); // Get the last character
-    const base = verb.dictionary.slice(0, -1); // Get the part before the last char
-    const kanaBase = verb.kana.slice(0, -1);
+  const base: [string, string] = [verb.dictionary.slice(0, -1), verb.kana.slice(0, -1)];
 
-    if (godanVowel === "te" || godanVowel === "ta") {
-      const teTaKana = getTeTaKana(lastChar, godanVowel === "te");
-      return [base + teTaKana, kanaBase + teTaKana];
-    }
-
-    const vowelChange = godanVowel as VowelChange;
-    const newKana = getKanaForVowel(lastChar, vowelChange);
-    return [base + newKana, kanaBase + newKana];
+  if (verb.type === "ichidan") {
+    if (godanVowel === "te") return addVerbEnding(base, "て");
+    if (godanVowel === "ta") return addVerbEnding(base, "た");
+    return base;
   }
 
-  return [verb.dictionary, verb.kana]; // Default fallback
+  if (verb.type === "godan") {
+    const lastChar = verb.kana.slice(-1);
+    if (godanVowel === "te" || godanVowel === "ta") {
+      const isTe = godanVowel === "te";
+      if (verb.conjugation === "iku" || verb.dictionary === "行く") {
+        return addVerbEnding(base, isTe ? "って" : "った");
+      }
+      if (verb.conjugation === "u-onbin") {
+        return addVerbEnding(base, isTe ? "うて" : "うた");
+      }
+      return addVerbEnding(base, getTeTaKana(lastChar, isTe));
+    }
+    if (godanVowel === "i" && verb.conjugation === "honorific") {
+      return addVerbEnding(base, "い");
+    }
+    return addVerbEnding(base, getKanaForVowel(lastChar, godanVowel));
+  }
+
+  return [verb.dictionary, verb.kana];
 }
 
 export function addVerbEnding(
@@ -64,15 +63,10 @@ export function conjugate(
   verb: JapaneseVerb,
   form: ConjugationForm,
 ): [string, string] {
-  // Handle irregular verbs with pre-defined forms
-  if (verb.irregularForms) {
-    const formKey = getFormKey(form) as keyof typeof verb.irregularForms;
-    if (verb.irregularForms && verb.irregularForms[formKey]) {
-      return verb.irregularForms[formKey];
-    }
-    console.log("No irregular form found for", verb.dictionary, formKey);
-    return [verb.dictionary, verb.kana];
-  }
+  if (verb.type === "irregular") return conjugateIrregular(verb, form);
+
+  const override = verb.irregularForms?.[getFormKey(form)];
+  if (override) return override;
 
   // Get the rules for this form
   const formKey = getFormKey(form);
@@ -92,7 +86,7 @@ export function findVerb(dictionary: string): JapaneseVerb | undefined {
 
   // Search through all selected levels
   for (const level of selectedLevels) {
-    const verb = allVerbs[level as keyof typeof allVerbs].find(
+    const verb = allVerbs[level].find(
       (v: JapaneseVerb) => v.dictionary === dictionary,
     );
     if (verb) return verb;
@@ -100,15 +94,11 @@ export function findVerb(dictionary: string): JapaneseVerb | undefined {
   return undefined;
 }
 
-export function getVerbsForLevel(level: JLPTLevel): JapaneseVerb[] {
-  return allVerbs[level];
-}
-
 export function getAllVerbs(): JapaneseVerb[] {
   const allSelectedVerbs: JapaneseVerb[] = [];
   const selectedLevels = useGameStore.getState().enabledJLPTLevels;
   for (const level of selectedLevels) {
-    allSelectedVerbs.push(...allVerbs[level as keyof typeof allVerbs]);
+    allSelectedVerbs.push(...allVerbs[level]);
   }
   return allSelectedVerbs;
 }
