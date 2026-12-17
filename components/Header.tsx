@@ -25,7 +25,7 @@ export default function Header() {
         <div className="container mx-auto px-4 py-3">
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
             <Link href="/" className="flex items-center gap-2">
-              <Image src="/favicon.svg" alt="Logo" width={32} height={32} />
+              <Image src="/koga-icon.png" unoptimized alt="" width={32} height={32} />
               <span className="text-xl font-bold">日本語動詞活用練習</span>
             </Link>
             <div className="flex items-center gap-1">

@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "日本語動詞活用練習",
+  title: "Japanese Verbs | Andre Koga",
   description: "Japanese Verb Conjugation Practice",
 };
 
