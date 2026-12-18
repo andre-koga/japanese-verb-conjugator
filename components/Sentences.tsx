@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { verbCategories } from "@/lib/config/selectorConst";
 import { normalizeAnswer } from "@/lib/utils";
 import { sentences } from "@/lib/sentences";
+import { ArrowRight, Eye, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Grade = { verb: boolean; form: boolean; note: string };
@@ -27,6 +28,11 @@ export default function Sentences({ ai }: { ai: boolean }) {
   const ok = grade?.verb && grade.form;
   const done = ok || revealed;
   const valid = /^[ぁ-ゖ一-鿿々ー]{1,36}$/.test(input);
+  const nextButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (done) nextButton.current?.focus({ preventScroll: true });
+  }, [done]);
 
   function reset() {
     setDraft(""); setHint(false); setGrade(null); setRevealed(false);
@@ -63,67 +69,95 @@ export default function Sentences({ ai }: { ai: boolean }) {
     setBusy(false);
   }
 
-  if (!item) return (
-    <section className="space-y-5 rounded-2xl border p-8 text-center">
-      <h2 className="text-2xl font-semibold">Round complete</h2>
-      <p>You solved {score} of {order.length} sentences without revealing the answer.</p>
-      <Button onClick={() => start(level)}>Shuffle and practice again</Button>
-    </section>
-  );
-
-  const [before, after] = item.text.split("＿");
+  const progress = Math.min(index + Number(done), order.length);
+  const [before, after] = item?.text.split("＿") ?? [];
   return (
-    <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 text-sm sm:px-7">
-        <label>Level
-          <select className="ml-2 rounded-lg border bg-background px-3 py-2" disabled={busy}
-            value={level} onChange={e => start(e.target.value)}>
-            {levels.map(l => <option key={l}>{l}</option>)}
+    <section className="practice-panel overflow-hidden" aria-labelledby="sentences-heading">
+      <div className="flex min-h-15 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 sm:px-6">
+        <h2 id="sentences-heading" className="font-semibold">Sentence practice</h2>
+        <label className="flex items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Level</span>
+          <select className="study-select" disabled={busy} value={level} onChange={(event) => start(event.target.value)}>
+            {levels.map((label) => <option key={label} value={label}>{label === "All" ? "All levels" : label}</option>)}
           </select>
         </label>
-        <span className="tabular-nums">{index + 1} / {order.length} · {score} solved</span>
       </div>
-      <div className="h-1 bg-muted"><div className="h-full bg-primary transition-all" style={{width: ((index + (done ? 1 : 0)) / order.length * 100) + "%"}} /></div>
-      <div className="space-y-6 p-5 sm:p-8">
-        <div className="text-center">
-          <p className="text-sm font-medium text-primary">{item.level} · {item.form}</p>
-          <h2 lang="ja" className="my-6 break-words font-serif text-2xl leading-loose sm:text-4xl sm:leading-loose">
-            {before}<span className="mx-1 inline-block min-w-20 max-w-full break-all border-b-2 border-primary bg-primary/10 px-2 text-primary">{revealed ? item.answer : valid ? input : "　"}</span>{after}
-          </h2>
-          <p className="text-muted-foreground">{item.meaning}</p>
+      <div className="h-1 bg-muted" role="progressbar" aria-label="Round progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={order.length}>
+        <div className="h-full bg-primary transition-[width] motion-reduce:transition-none" style={{ width: `${progress * 100 / order.length}%` }} />
+      </div>
+      {!item ? (
+        <div className="space-y-3 p-5 text-center sm:p-8">
+          <h3 className="study-heading text-3xl">Round complete</h3>
+          <p>You solved {score} of {order.length} sentences.</p>
+          <Button className="min-h-11" onClick={() => start(level)}>Start another round</Button>
         </div>
-        <form className="space-y-3" onSubmit={e => {
-          e.preventDefault();
-          if (done) { reset(); setIndex(n => n + 1); }
-          else void check();
-        }}>
-          {!done && <label className="block text-sm font-medium">Fill in the missing verb
-            <input key={id} className="mt-2 w-full rounded-xl border bg-background p-3 text-lg outline-primary"
-              autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={48}
-              value={draft} disabled={busy} placeholder="Kanji, kana or romaji"
-              onKeyDown={e => { if (e.key === "Enter" && (e.repeat || e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault(); }}
-              onChange={e => { setDraft(e.target.value); setMiss(false); setGrade(null); setOffline(false); }} />
-          </label>}
-          <div aria-live="polite" className="text-sm leading-relaxed">
-            {!done && draft && !valid && <p>Finish typing a verb in Japanese or romaji.</p>}
-            {hint && !done && <p>Dictionary form · <strong lang="ja">{item.verb}</strong></p>}
-            {grade && !revealed && <div className="rounded-xl border bg-background p-4">
-              <p className="mb-1 font-semibold">Verb {grade.verb ? "✓" : "needs review"} · Form {grade.form ? "✓" : "needs review"}</p>
-              {grade.note}
-            </div>}
-            {miss && !grade && !revealed && <p>{offline && "AI review unavailable. "}This doesn’t match the saved answer. Other verbs may work. Try the hint or reveal the example.</p>}
-            {done && <p className="mt-3">Example · <strong lang="ja">{item.answer}（{item.kana}）</strong>{revealed && " — " + item.note}</p>}
+      ) : (
+        <>
+          <div className="practice-paper border-b px-4 py-5 sm:px-6 sm:py-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-semibold text-primary">{item.level} · {item.form}</span>
+              <span className="text-muted-foreground tabular-nums">{index + 1} of {order.length} · {score} solved</span>
+            </div>
+            <h3 lang="ja" className="study-japanese mt-3 text-[1.7rem] leading-[1.65] sm:text-4xl sm:leading-relaxed">
+              {before}<span className="mx-0.5 inline-block min-w-12 max-w-full break-all border-b-2 border-primary bg-card px-1.5 text-primary">
+                {revealed ? item.answer : valid ? input : "　"}
+              </span>{after}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">{item.meaning}</p>
           </div>
-          <Button className="h-12 w-full rounded-xl" type="submit" disabled={busy || (!done && !valid)}>
-            {busy ? "Checking…" : done ? index + 1 === order.length ? "See results" : "Next sentence →" : "Check answer"}
-          </Button>
-          {!done && <div className="flex justify-between">
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => setHint(!hint)}>{hint ? "Hide hint" : "Show hint"}</Button>
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => setRevealed(true)}>Reveal answer</Button>
-          </div>}
-        </form>
-        <p className="text-center text-xs text-muted-foreground">{ai ? "Answers outside the saved examples are sent to OpenAI for review." : "Practice uses saved answers. Alternate verbs aren’t graded."} Changing level starts a new round.</p>
-      </div>
+          <form className="space-y-3 p-4 sm:p-6" onSubmit={(event) => {
+            event.preventDefault();
+            if (done) { reset(); setIndex((n) => n + 1); }
+            else void check();
+          }}>
+            {!done && (
+              <label className="block text-sm font-semibold">Fill in the missing verb
+                <input key={id} className="mt-2 min-h-12 w-full rounded-lg border border-input bg-card px-3 text-base"
+                  autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={48} enterKeyHint="go"
+                  value={draft} disabled={busy} placeholder="Kanji, kana or romaji"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && (event.repeat || event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
+                  }}
+                  onChange={(event) => { setDraft(event.target.value); setMiss(false); setGrade(null); setOffline(false); }}
+                />
+              </label>
+            )}
+            <div aria-live="polite" className="space-y-2 text-sm leading-relaxed">
+              {!done && draft && !valid && <p className="text-muted-foreground">Finish typing in Japanese or romaji.</p>}
+              {hint && !done && <p className="rounded-lg bg-muted p-3">Dictionary form <strong lang="ja">{item.verb}</strong></p>}
+              {done ? (
+                <div className="rounded-xl border bg-muted/55 p-3 sm:p-4">
+                  <p className={`font-semibold ${ok ? "text-correct" : "text-primary"}`}>{ok ? "Correct" : "Answer revealed"}</p>
+                  <p lang="ja" className="study-japanese my-1 text-2xl font-medium">{item.answer} <span className="text-sm text-muted-foreground">{item.kana}</span></p>
+                  <p>{ok ? grade?.note : item.note}</p>
+                </div>
+              ) : grade ? (
+                <div className="rounded-xl border bg-muted/55 p-3">
+                  <p className="font-semibold">Verb {grade.verb ? "✓" : "needs review"} · Form {grade.form ? "✓" : "needs review"}</p>
+                  <p>{grade.note}</p>
+                </div>
+              ) : miss && (
+                <p className="rounded-lg bg-muted p-3">{offline && "AI review unavailable. "}This doesn’t match the saved answer. Try the hint or reveal the example.</p>
+              )}
+            </div>
+            <Button key={done ? "next" : "check"} ref={done ? nextButton : undefined} className="min-h-12 w-full text-base" type="submit" disabled={busy || (!done && !valid)}>
+              {busy ? "Checking…" : done ? (index + 1 === order.length ? "See results" : "Next sentence") : "Check answer"}
+              {done && <ArrowRight aria-hidden />}
+            </Button>
+            {!done && (
+              <div className="flex flex-wrap justify-between gap-x-2">
+                <Button type="button" variant="ghost" className="min-h-11 px-2" disabled={busy} onClick={() => setHint(!hint)}>
+                  <Lightbulb aria-hidden />{hint ? "Hide hint" : "Show hint"}
+                </Button>
+                <Button type="button" variant="ghost" className="min-h-11 px-2" disabled={busy} onClick={() => setRevealed(true)}>
+                  <Eye aria-hidden /> Reveal answer
+                </Button>
+              </div>
+            )}
+            {ai && <p className="text-xs leading-relaxed text-muted-foreground">Answers outside the saved examples are sent to OpenAI for review.</p>}
+          </form>
+        </>
+      )}
     </section>
   );
 }

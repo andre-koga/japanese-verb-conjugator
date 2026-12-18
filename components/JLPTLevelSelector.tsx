@@ -1,105 +1,46 @@
+import { useState } from "react";
+import { Layers } from "lucide-react";
 import { useGameStore } from "@/stores/gameStore";
-import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
-import type { VerbCategory } from "@/lib/types";
-import { JLPTColor } from "@/lib/utils";
 import { verbCategories } from "@/lib/config/selectorConst";
-import { allVerbs } from "@/lib/jlpt-verbs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 export default function JLPTLevelSelector() {
   const { enabledJLPTLevels, setEnabledJLPTLevels } = useGameStore();
-
-  const toggleLevel = (level: VerbCategory) => {
-    if (enabledJLPTLevels.includes(level)) {
-      // Don't allow deselecting all levels
-      if (enabledJLPTLevels.length > 1) {
-        setEnabledJLPTLevels(enabledJLPTLevels.filter((l) => l !== level));
-      }
-    } else {
-      setEnabledJLPTLevels([...enabledJLPTLevels, level]);
-    }
-  };
-
-  const toggleAllLevels = (select: boolean) => {
-    if (select) {
-      setEnabledJLPTLevels(verbCategories.map((l) => l.id));
-    } else {
-      // Keep at least one level selected
-      setEnabledJLPTLevels([verbCategories[0].id]);
-    }
-  };
+  const [mix, setMix] = useState<boolean | null>(null);
+  const mixing = mix ?? (enabledJLPTLevels.length > 1);
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <h3 className="font-medium">Verb categories</h3>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={() => toggleAllLevels(true)}
-          >
-            Select All
-          </Button>
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={() => toggleAllLevels(false)}
-          >
-            N5 only
-          </Button>
-        </div>
+    <fieldset className="min-w-0">
+      <legend className="sr-only">Vocabulary level</legend>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="font-semibold">Vocabulary level</span>
+        <button type="button" aria-pressed={mixing}
+          className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm",
+            mixing ? "bg-accent font-semibold text-primary" : "text-muted-foreground hover:bg-muted")}
+          onClick={() => {
+            if (mixing && enabledJLPTLevels.length > 1) setEnabledJLPTLevels(enabledJLPTLevels.slice(0, 1));
+            setMix(!mixing);
+          }}
+        >
+          <Layers aria-hidden className="size-4" /> Mix levels
+        </button>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <TooltipProvider>
-          {verbCategories.map((level) => {
-            const isActive = enabledJLPTLevels.includes(level.id);
-
-            return (
-              <Tooltip key={level.id}>
-                <TooltipTrigger asChild>
-                  <Toggle
-                    size="sm"
-                    variant="outline"
-                    className={
-                      isActive ? JLPTColor(level.id) : "bg-transparent"
-                    }
-                    pressed={isActive}
-                    onClick={() => toggleLevel(level.id)}
-                  >
-                    <span className="flex items-center gap-1">
-                      {level.label}
-                      <Label className="text-xs font-normal opacity-70">
-                        {level.difficulty}
-                      </Label>
-                    </span>
-                  </Toggle>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[200px]" side="top">
-                  <div className="space-y-1">
-                    <p className="font-semibold">{level.difficulty}</p>
-                    <p className="text-xs">{level.description}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {allVerbs[level.id].length} verbs available
-                    </p>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </TooltipProvider>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {verbCategories.map(({ id, label }) => {
+          const selected = enabledJLPTLevels.includes(id);
+          return (
+            <button key={id} type="button" aria-pressed={selected}
+              className={cn("min-h-11 rounded-lg border px-1.5 text-sm font-semibold",
+                selected ? "border-primary bg-accent text-primary" : "bg-card hover:bg-muted")}
+              onClick={() => {
+                if (!mixing) setEnabledJLPTLevels([id]);
+                else if (!selected) setEnabledJLPTLevels([...enabledJLPTLevels, id]);
+                else if (enabledJLPTLevels.length > 1) setEnabledJLPTLevels(enabledJLPTLevels.filter((level) => level !== id));
+              }}
+            >{label}</button>
+          );
+        })}
       </div>
-      <div className="text-muted-foreground text-xs">
-        {enabledJLPTLevels.length} of {verbCategories.length} selected
-
-      </div>
-    </div>
+    </fieldset>
   );
 }

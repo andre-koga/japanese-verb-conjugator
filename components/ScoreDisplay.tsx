@@ -1,199 +1,73 @@
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useGameStore } from "@/stores/gameStore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  ChartContainer,
-  ChartConfig,
-  ChartTooltip,
-} from "@/components/ui/chart";
-import { Bar, BarChart, XAxis, YAxis, CartesianGrid } from "recharts";
-import type { Tense, Polarity, Formality } from "@/lib/types";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useGameStore } from "@/stores/gameStore";
+import { tenseOptions, polarityOptions, formalityOptions } from "@/lib/verbOptions";
+import type { TenseStats } from "@/lib/types";
 
-interface StatsData {
-  name: string;
-  percentage: number;
-  correct: number;
-  total: number;
-}
+function Breakdown({ rows }: { rows: Array<{ label: string; stats?: TenseStats }> }) {
+  const attempted = rows.filter((row) => row.stats?.total);
+  if (!attempted.length) return <p className="py-4 text-sm text-muted-foreground">No scored answers in this view yet.</p>;
 
-const tenseLabels: Record<Tense, string> = {
-  "present indicative": "Present Indicative",
-  "past indicative": "Past Indicative",
-  "te form": "Te-form",
-  presumptive: "Presumptive",
-  "past presumptive": "Past Presumptive",
-  "present progressive": "Present Progressive",
-  "past progressive": "Past Progressive",
-  "conditional ba": "Conditional (Ba)",
-  "conditional tara": "Conditional (Tara)",
-  potential: "Potential",
-  causative: "Causative",
-  passive: "Passive",
-  imperative: "Imperative",
-};
-
-const polarityLabels: Record<Polarity, string> = {
-  affirmative: "Affirmative",
-  negative: "Negative",
-};
-
-const formalityLabels: Record<Formality, string> = {
-  plain: "Plain",
-  polite: "Polite",
-};
-
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "#2563eb",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "#60a5fa",
-  },
-} satisfies ChartConfig;
-
-function StatsChart({ data, title }: { data: StatsData[]; title: string }) {
-  if (data.length === 0) return null;
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer
-          config={chartConfig}
-          className="h-[300px] min-h-[300px]"
-        >
-          <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" tickFormatter={(value: string) => value} />
-            <YAxis
-              tickFormatter={(value: number) => `${value}%`}
-              domain={[0, 100]}
-            />
-            <ChartTooltip
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                const data = payload[0].payload as StatsData;
-                return (
-                  <div className="bg-background rounded-lg border p-2 shadow-sm">
-                    <p className="font-medium">{data.name}</p>
-                    <p className="text-muted-foreground text-sm">
-                      {data.correct} / {data.total} correct
-                    </p>
-                    <p className="font-medium">{data.percentage.toFixed(1)}%</p>
-                  </div>
-                );
-              }}
-            />
-            <Bar
-              dataKey="percentage"
-              name="Correct Percentage"
-              radius={[4, 4, 0, 0]}
-              fill="#2563eb"
-            />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  );
+  return <ul className="divide-y">
+    {attempted.map(({ label, stats }) => {
+      if (!stats) return null;
+      const percentage = Math.round(stats.correct * 100 / stats.total);
+      return (
+        <li key={label} className="space-y-2 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+            <span className="font-semibold">{label}</span>
+            <span className="text-muted-foreground tabular-nums">{stats.correct}/{stats.total} · {percentage}%</span>
+          </div>
+          <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${percentage}%` }} />
+          </div>
+        </li>
+      );
+    })}
+  </ul>;
 }
 
 export default function ScoreDisplay() {
-  const {
-    score,
-    totalQuestions,
-    currentVerb,
-    tenseStats,
-    polarityStats,
-    formalityStats,
-    clearStorage,
-  } = useGameStore();
-
-  // Don't render if practice hasn't started yet
-  if (!currentVerb) return null;
-
-  // Calculate stats for each category
-  const tenseData: StatsData[] = Object.entries(tenseStats).map(
-    ([tense, stats]) => ({
-      name: tenseLabels[tense as Tense],
-      percentage: stats.total > 0 ? (stats.correct / stats.total) * 100 : 0,
-      correct: stats.correct,
-      total: stats.total,
-    }),
-  );
-
-  const polarityData: StatsData[] = Object.entries(polarityStats).map(
-    ([polarity, stats]) => ({
-      name: polarityLabels[polarity as Polarity],
-      percentage: stats.total > 0 ? (stats.correct / stats.total) * 100 : 0,
-      correct: stats.correct,
-      total: stats.total,
-    }),
-  );
-
-  const formalityData: StatsData[] = Object.entries(formalityStats).map(
-    ([formality, stats]) => ({
-      name: formalityLabels[formality as Formality],
-      percentage: stats.total > 0 ? (stats.correct / stats.total) * 100 : 0,
-      correct: stats.correct,
-      total: stats.total,
-    }),
-  );
+  const { score, totalQuestions, tenseStats, polarityStats, formalityStats, clearStorage } = useGameStore();
+  const groups = [
+    { id: "form", label: "By form", rows: tenseOptions.map(({ id, label }) => ({ label, stats: tenseStats[id] })) },
+    { id: "polarity", label: "By polarity", rows: polarityOptions.map(({ id, label }) => ({ label, stats: polarityStats[id] })) },
+    { id: "formality", label: "By formality", rows: formalityOptions.map(({ id, label }) => ({ label, stats: formalityStats[id] })) },
+  ];
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Overall Score</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-bold">
-            {score} / {totalQuestions}
-          </p>
-          <p className="text-muted-foreground text-sm">
-            {totalQuestions > 0
-              ? `${Math.round((score / totalQuestions) * 100)}% correct`
-              : "No questions answered yet"}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Tabs defaultValue="tense" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="tense">By Tense</TabsTrigger>
-          <TabsTrigger value="polarity">By Polarity</TabsTrigger>
-          <TabsTrigger value="formality">By Formality</TabsTrigger>
-        </TabsList>
-        <TabsContent value="tense">
-          <StatsChart data={tenseData} title="Performance by Tense" />
-        </TabsContent>
-        <TabsContent value="polarity">
-          <StatsChart data={polarityData} title="Performance by Polarity" />
-        </TabsContent>
-        <TabsContent value="formality">
-          <StatsChart data={formalityData} title="Performance by Formality" />
-        </TabsContent>
-      </Tabs>
-      <div className="mt-12 flex flex-col items-center">
-        <Button variant="destructive" onClick={() => {
-          if (!window.confirm("Reset all scores and practice settings?")) return;
-          clearStorage();
-          toast.success("All data has been cleared successfully", {
-            description: "Settings and practice data have been reset to defaults",
-            duration: 3000,
-          });
-        }}>
-          Clear All Saved Data
-        </Button>
-        <p className="text-muted-foreground mt-2 text-center text-xs">
-          This will reset all settings and scores to default values.
-        </p>
+    <section className="practice-panel overflow-hidden" aria-labelledby="progress-heading">
+      <div className="practice-paper border-b p-4 sm:p-6">
+        <h2 id="progress-heading" className="study-heading text-3xl">Verb drill progress</h2>
+        <dl className="mt-4 grid grid-cols-3 gap-2">
+          {[
+            { label: "Answered", value: totalQuestions },
+            { label: "Correct", value: score },
+            { label: "Accuracy", value: totalQuestions ? `${Math.round(score * 100 / totalQuestions)}%` : "—" },
+          ].map(({ label, value }) => (
+            <div key={label} className="min-w-0 rounded-lg border bg-card p-2.5 sm:p-3">
+              <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
+              <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </div>
+      <div className="p-4 sm:p-6">
+        {totalQuestions ? (
+          <Tabs defaultValue="form">
+            <TabsList aria-label="Progress breakdown" className="grid h-auto w-full grid-cols-3">
+              {groups.map(({ id, label }) => <TabsTrigger key={id} value={id} className="min-h-11 px-1 text-xs sm:text-sm">{label}</TabsTrigger>)}
+            </TabsList>
+            {groups.map(({ id, rows }) => <TabsContent key={id} value={id}><Breakdown rows={rows} /></TabsContent>)}
+          </Tabs>
+        ) : <p className="text-sm text-muted-foreground">Check an answer in Verb drills to start tracking progress.</p>}
+        <Button variant="ghost" className="mt-4 min-h-11 text-primary" onClick={() => {
+          if (!window.confirm("Reset verb drill scores and practice settings?")) return;
+          clearStorage();
+          toast.success("Verb drill scores and settings reset.");
+        }}>Reset scores and settings</Button>
+      </div>
+    </section>
   );
 }

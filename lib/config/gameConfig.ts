@@ -7,13 +7,15 @@ import {
 } from "@/lib/types";
 import { tenseOptions } from "@/lib/verbOptions";
 
+export const essentialTenses: Tense[] = ["present indicative", "past indicative", "te form"];
+
 // Initial state values to use for both initialization and reset
 export const initialState: GameStateVariables = {
-  selectedTenses: ["present indicative" as Tense],
+  selectedTenses: essentialTenses,
   tense: "present indicative" as Tense,
   selectedPolarities: ["affirmative" as Polarity],
   polarity: "affirmative" as Polarity,
-  selectedFormalities: ["plain" as Formality],
+  selectedFormalities: ["plain", "polite"],
   formality: "plain" as Formality,
   JLPTLevel: "N5" as JLPTLevel,
   enabledJLPTLevels: ["N5" as JLPTLevel],
@@ -21,6 +23,7 @@ export const initialState: GameStateVariables = {
   currentVerb: null,
   isCorrect: false,
   showAnswer: false,
+  answerRevealed: false,
   score: 0,
   totalQuestions: 0,
   tenseStats: Object.fromEntries(

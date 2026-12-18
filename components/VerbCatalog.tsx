@@ -1,16 +1,13 @@
 "use client";
 
-import PageTitle from "@/components/PageTitle";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { transitivityLabels, verbTypeLabels } from "@/lib/config/selectorConst";
-import type { JapaneseVerb, Transitivity, VerbCategoryData, VerbType } from "@/lib/types";
-import { ExternalLink } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, PencilLine, Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { transitivityLabels, verbCategories, verbTypeLabels } from "@/lib/config/selectorConst";
+import type { JapaneseVerb, Transitivity, VerbCategoryData, VerbType } from "@/lib/types";
+import { cn, normalizeAnswer } from "@/lib/utils";
 
 const pageSize = 36;
 
@@ -19,128 +16,123 @@ export default function VerbCatalog({ category, verbs }: { category: VerbCategor
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const [verbType, setVerbType] = useState<"all" | VerbType>("all");
   const [transitivity, setTransitivity] = useState<"all" | Transitivity>("all");
-
   const term = query.trim().toLowerCase();
-  const filteredVerbs = verbs.filter((verb) => {
-    if (verbType !== "all" && verb.type !== verbType) return false;
-    if (transitivity !== "all" && verb.transitivity !== transitivity && verb.transitivity !== "both") {
-      return false;
-    }
-    return !term || [verb.dictionary, verb.kana, verb.meaning].some(
-      (text) => text.toLowerCase().includes(term),
-    );
-  });
+  const normalized = normalizeAnswer(term);
+
+  const results = verbs.filter((verb) =>
+    (verbType === "all" || verb.type === verbType) &&
+    (transitivity === "all" || verb.transitivity === transitivity || verb.transitivity === "both") &&
+    (!term || verb.dictionary.includes(term) || verb.kana.includes(normalized) || verb.meaning.toLowerCase().includes(term)),
+  );
+
+  function clearFilters() {
+    setQuery("");
+    setVerbType("all");
+    setTransitivity("all");
+    setVisibleCount(pageSize);
+  }
 
   return (
-    <div className="min-h-screen space-y-6">
-      <PageTitle
-        title="日本語動詞活用練習"
-        subtitle={category.id === "COMMON" ? "Common Verbs" : `JLPT ${category.label} Verbs`}
-      />
-
-      <div className="space-y-3">
-        <Input
-          aria-label="Search by Japanese or English"
-          placeholder="Search by Japanese or English"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setVisibleCount(pageSize);
-          }}
-        />
-        <div className="flex flex-wrap gap-3">
-          <Tabs
-            value={verbType}
-            onValueChange={(value) => {
-              setVerbType(value as typeof verbType);
-              setVisibleCount(pageSize);
-            }}
-          >
-            <TabsList aria-label="Conjugation type" className="flex">
-              <TabsTrigger value="all">All Types</TabsTrigger>
-              {Object.entries(verbTypeLabels).map(([type, label]) => (
-                <TabsTrigger key={type} value={type}>{label}</TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-
-          <Tabs
-            value={transitivity}
-            onValueChange={(value) => {
-              setTransitivity(value as typeof transitivity);
-              setVisibleCount(pageSize);
-            }}
-          >
-            <TabsList aria-label="Transitivity" className="flex">
-              <TabsTrigger value="all">All Verbs</TabsTrigger>
-              <TabsTrigger value="transitive">他動詞</TabsTrigger>
-              <TabsTrigger value="intransitive">自動詞</TabsTrigger>
-            </TabsList>
-          </Tabs>
+    <div className="space-y-5 sm:space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p lang="ja" className="mb-1.5 text-sm font-medium text-primary">動詞一覧</p>
+          <h1 className="study-heading text-5xl leading-none tracking-tight sm:text-6xl">Verb list</h1>
         </div>
-        <p className="text-muted-foreground text-sm" role="status">
-          {filteredVerbs.length
-            ? `Showing ${Math.min(visibleCount, filteredVerbs.length)} of ${filteredVerbs.length} matching verbs`
-            : "No verbs match these filters."}
-        </p>
-      </div>
+        <Button asChild className="min-h-11">
+          <Link href={`/?level=${category.id.toLowerCase()}`}><PencilLine aria-hidden /> Practice {category.label}</Link>
+        </Button>
+      </header>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filteredVerbs.slice(0, visibleCount).map((verb) => (
-          <Card key={`${verb.dictionary}:${verb.kana}`} className="gap-0 px-1 py-3">
-            <CardHeader className="px-2">
-              <CardTitle className="flex flex-wrap items-center gap-2">
-                <span className="text-xl" lang="ja">{verb.dictionary}</span>
-                {verb.kana !== verb.dictionary && (
-                  <span className="text-muted-foreground text-base" lang="ja">{verb.kana}</span>
-                )}
-                <Button asChild variant="ghost" size="sm" className="text-muted-foreground ml-auto">
-                  <Link
-                    href={`https://jisho.org/search/${encodeURIComponent(verb.dictionary)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Look up ${verb.dictionary} on Jisho`}
-                  >
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    Jisho
-                  </Link>
-                </Button>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2 px-2">
-              <p className="text-lg">{verb.meaning}</p>
-              <div className="flex gap-2">
-                <Badge>{verbTypeLabels[verb.type]}</Badge>
-                {verb.transitivity !== "unspecified" && (
-                  <Badge>{transitivityLabels[verb.transitivity]}</Badge>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+      <nav className="grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Verb levels">
+        {verbCategories.map(({ id, label }) => (
+          <Link key={id} href={`/jlpt/${id.toLowerCase()}`} scroll={false} prefetch={false}
+            aria-current={category.id === id ? "page" : undefined}
+            className={cn("grid min-h-11 place-items-center rounded-lg border px-2 text-sm font-semibold",
+              category.id === id ? "border-primary bg-accent text-primary" : "bg-card hover:bg-muted")}>
+            {label}
+          </Link>
         ))}
-      </div>
+      </nav>
 
-      {visibleCount < filteredVerbs.length && (
-        <div className="text-center">
-          <Button variant="outline" onClick={() => setVisibleCount((count) => count + pageSize)}>
-            Show more verbs
-          </Button>
+      <section className="practice-panel overflow-hidden" aria-label={`${category.label} verbs`}>
+        <div className="space-y-3 border-b p-3 sm:p-5">
+          <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_1fr]">
+            <div className="min-w-0">
+              <label htmlFor="verb-search" className="block text-sm font-semibold">Search verbs</label>
+              <div className="relative mt-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input id="verb-search" type="text" placeholder="Japanese, romaji or English"
+                  className="min-h-11 bg-card pr-12 pl-9 text-base md:text-base"
+                  value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(pageSize); }} />
+                {query && <button type="button" aria-label="Clear search" className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg"
+                  onClick={() => { setQuery(""); setVisibleCount(pageSize); }}><X aria-hidden className="size-4" /></button>}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:gap-3">
+              <label className="block min-w-0 text-sm font-semibold">
+                Verb type
+                <select className="study-select mt-1 w-full" value={verbType}
+                  onChange={(event) => { setVerbType(event.target.value as typeof verbType); setVisibleCount(pageSize); }}>
+                  <option value="all">All types</option>
+                  <option value="godan">Godan</option><option value="ichidan">Ichidan</option><option value="irregular">Irregular</option>
+                </select>
+              </label>
+              <label className="block min-w-0 text-sm font-semibold">
+                Transitivity
+                <select className="study-select mt-1 w-full" value={transitivity}
+                  onChange={(event) => { setTransitivity(event.target.value as typeof transitivity); setVisibleCount(pageSize); }}>
+                  <option value="all">All verbs</option>
+                  <option value="transitive">Transitive</option><option value="intransitive">Intransitive</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <p role="status" className="text-sm text-muted-foreground">
+            {results.length ? `${Math.min(visibleCount, results.length)} of ${results.length.toLocaleString("en-US")} verbs` : "No matching verbs"}
+          </p>
         </div>
-      )}
 
-      <div className="text-muted-foreground space-y-2 border-t pt-4 text-xs">
+        {results.length ? (
+          <ul className="divide-y">
+            {results.slice(0, visibleCount).map((verb) => (
+              <li key={`${verb.dictionary}:${verb.kana}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] sm:px-5">
+                <div className="min-w-0">
+                  <h2 className="study-japanese text-xl font-semibold" lang="ja">{verb.dictionary}</h2>
+                  {verb.kana !== verb.dictionary && <p lang="ja" className="break-words text-sm text-muted-foreground">{verb.kana}</p>}
+                </div>
+                <div className="col-start-1 row-start-2 min-w-0 sm:col-start-2 sm:row-start-1">
+                  <p className="break-words text-sm leading-relaxed">{verb.meaning}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground" lang="ja">
+                    {verbTypeLabels[verb.type]}{verb.transitivity !== "unspecified" && ` · ${transitivityLabels[verb.transitivity]}`}
+                  </p>
+                </div>
+                <Button asChild variant="ghost" size="icon" className="row-start-1 col-start-2 size-11 text-muted-foreground sm:col-start-3">
+                  <a href={`https://jisho.org/search/${encodeURIComponent(verb.dictionary)}`} target="_blank" rel="noreferrer"
+                    aria-label={`Look up ${verb.dictionary} on Jisho`}><ArrowUpRight aria-hidden /></a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="space-y-3 p-6 text-center">
+            <p className="text-sm text-muted-foreground">Try another spelling or clear the filters.</p>
+            <Button variant="outline" className="min-h-11" onClick={clearFilters}>Clear filters</Button>
+          </div>
+        )}
+
+        {visibleCount < results.length && (
+          <div className="border-t p-3 text-center">
+            <Button variant="outline" className="min-h-11" onClick={() => setVisibleCount((count) => count + pageSize)}>Show more verbs</Button>
+          </div>
+        )}
+      </section>
+      <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+        <p>{category.id === "COMMON" ? "These verbs are marked common in JMdict and fall outside the JLPT reference lists used here." : "JLPT vocabulary levels are community estimates."}</p>
         <p>
-          {category.id === "COMMON"
-            ? "These verbs are marked common in JMdict and fall outside the JLPT reference lists used here."
-            : "JLPT vocabulary levels are community estimates."}
-        </p>
-        <p>
-          Verb data adapted from{" "}
-          <a className="underline" href="https://github.com/evanclan/OpenJLPT/blob/main/NOTICE.md">OpenJLPT</a>
-          {" "}and{" "}
-          <a className="underline" href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict (EDRDG)</a>
-          {", under "}
-          <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+          Verb data adapted from <a className="underline" href="https://github.com/evanclan/OpenJLPT/blob/main/NOTICE.md">OpenJLPT</a>
+          {" "}and <a className="underline" href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict (EDRDG)</a>,
+          {" under "}<a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
         </p>
       </div>
     </div>

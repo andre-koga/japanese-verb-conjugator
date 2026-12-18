@@ -2,48 +2,45 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import LightSwitch from "@/components/LightSwitch";
-import { verbCategories } from "@/lib/config/selectorConst";
 import { usePathname } from "next/navigation";
+import { BookOpen, PencilLine } from "lucide-react";
+import LightSwitch from "@/components/LightSwitch";
+import { cn } from "@/lib/utils";
+
+const navigation = [
+  { href: "/", label: "Practice", icon: PencilLine },
+  { href: "/jlpt/n5", label: "Verb list", icon: BookOpen },
+];
 
 export default function Header() {
   const pathname = usePathname();
 
   return (
-    <header>
-      <p className="bg-destructive/60 text-destructive-foreground px-2 py-1.5 text-center text-sm">
-        This app is still under development!
-      </p>
-      <nav className="bg-background/95 supports-[backdrop-filter]:bg-background/60 border-b backdrop-blur">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <Image src="/koga-icon.png" unoptimized alt="" width={32} height={32} />
-              <span className="text-xl font-bold">日本語動詞活用練習</span>
-            </Link>
-            <div className="flex flex-wrap items-center justify-center gap-1">
-              <Button asChild variant={pathname === "/" ? "default" : "ghost"} size="sm">
-                <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
-                  Practice
+    <header className="border-b bg-card">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-1 px-3 py-2 sm:gap-4 sm:px-8 sm:py-3">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2 rounded-md px-1 font-semibold">
+          <Image src="/koga-icon.png" unoptimized alt="" width={26} height={26} className="[image-rendering:pixelated]" />
+          <span className="text-sm tracking-tight sm:text-base">Doushikei</span>
+        </Link>
+        <div className="flex items-center gap-0.5 sm:gap-3">
+          <nav className="flex items-center gap-0.5 sm:gap-1" aria-label="Main navigation">
+            {navigation.map(({ href, label, icon: Icon }) => {
+              const active = href === "/" ? pathname === "/" : pathname.startsWith("/jlpt/");
+              return (
+                <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold whitespace-nowrap sm:gap-2 sm:px-3 sm:text-sm",
+                    active ? "bg-accent text-primary" : "text-muted-foreground hover:bg-muted",
+                  )}>
+                  <Icon className="hidden size-4 sm:block" aria-hidden />
+                  {label}
                 </Link>
-              </Button>
-              {verbCategories.map(({ id, label }) => {
-                const href = `/jlpt/${id.toLowerCase()}`;
-                const active = pathname.toLowerCase() === href;
-                return (
-                  <Button asChild key={id} variant={active ? "default" : "ghost"} size="sm">
-                    <Link href={href} aria-current={active ? "page" : undefined}>
-                      {label}
-                    </Link>
-                  </Button>
-                );
-              })}
-              <LightSwitch />
-            </div>
-          </div>
+              );
+            })}
+          </nav>
+          <LightSwitch />
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

@@ -1,41 +1,25 @@
-import { useGameStore } from "@/stores/gameStore";
-import {
-  tenseOptions,
-  polarityOptions,
-  formalityOptions,
-} from "@/lib/verbOptions";
+import { ChevronDown } from "lucide-react";
+import { tenseOptions } from "@/lib/verbOptions";
 
 export default function ConjugationExplanation() {
-  const { tense, polarity, formality } = useGameStore();
-
-  const tenseOption = tenseOptions.find((t) => t.id === tense);
-  const polarityOption = polarityOptions.find((p) => p.id === polarity);
-  const formalityOption = formalityOptions.find((f) => f.id === formality);
-
   return (
-    <div className="space-y-4">
-      <div className="rounded-lg border p-4">
-        <h3 className="mb-2 text-lg font-semibold">Tense</h3>
-        <p className="text-muted-foreground">{tenseOption?.longDescription}</p>
+    <section className="practice-panel overflow-hidden" aria-labelledby="guide-title">
+      <div className="border-b p-4 sm:p-6">
+        <h2 id="guide-title" className="study-heading text-3xl">Conjugation guide</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Open a form for a quick explanation of when to use it.</p>
       </div>
-
-      {tenseOption?.hasPolarity && (
-        <div className="rounded-lg border p-4">
-          <h3 className="mb-2 text-lg font-semibold">Polarity</h3>
-          <p className="text-muted-foreground">
-            {polarityOption?.longDescription}
-          </p>
-        </div>
-      )}
-
-      {tenseOption?.hasFormality && (
-        <div className="rounded-lg border p-4">
-          <h3 className="mb-2 text-lg font-semibold">Formality</h3>
-          <p className="text-muted-foreground">
-            {formalityOption?.longDescription}
-          </p>
-        </div>
-      )}
-    </div>
+      <div className="divide-y">
+        {tenseOptions.map(({ id, label, description, longDescription }) => (
+          <details key={id} className="group">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-2 hover:bg-muted/55 sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span className="font-semibold">{label}</span>
+              <span className="text-sm text-muted-foreground" lang="ja">{description}</span>
+              <ChevronDown aria-hidden className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="max-w-prose px-4 pb-4 text-sm leading-relaxed text-muted-foreground sm:px-6">{longDescription}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

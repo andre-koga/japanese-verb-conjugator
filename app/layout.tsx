@@ -18,16 +18,17 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head />
-      <body className={`min-h-screen antialiased`}>
+      <body className="flex min-h-dvh flex-col antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <a href="#main" className="sr-only z-50 rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-2 focus:left-2">Skip to content</a>
           <Header />
 
-          <main className="container mx-auto max-w-4xl px-4 py-8">
+          <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-7 pb-12 sm:px-8 sm:pt-11">
             {children}
           </main>
 

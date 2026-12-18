@@ -1,199 +1,32 @@
 import { useGameStore } from "@/stores/gameStore";
-import { Card, CardContent } from "@/components/ui/card";
-import { ExternalLink } from "lucide-react";
-import Link from "next/link";
-import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
-import { cn, JLPTColor } from "@/lib/utils";
-import { transitivityLabels, verbCategories, verbTypeLabels } from "@/lib/config/selectorConst";
-import { conjugate } from "@/lib/conjugation";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  tenseOptions,
-  polarityOptions,
-  formalityOptions,
-  verbTypeOptions,
-  transitivityOptions,
-} from "@/lib/verbOptions";
+import { verbCategories, verbTypeLabels } from "@/lib/config/selectorConst";
+import { tenseOptions } from "@/lib/verbOptions";
 
 export default function VerbDisplay() {
-  const { currentVerb, tense, polarity, formality, showAnswer, isCorrect } =
-    useGameStore();
-
+  const { currentVerb, tense, polarity, formality } = useGameStore();
   if (!currentVerb) return null;
 
-  const correctAnswer = showAnswer
-    ? conjugate(currentVerb, { tense, polarity, formality })
-    : null;
-
-  const currentTenseOption = tenseOptions.find((t) => t.id === tense);
+  const form = tenseOptions.find(({ id }) => id === tense);
+  const level = verbCategories.find(({ id }) => id === currentVerb.JLPTLevel)?.label;
+  const modifiers = [
+    form?.hasFormality && (formality === "plain" ? "Plain" : "Polite"),
+    form?.hasPolarity && (polarity === "negative" ? "negative" : "affirmative"),
+  ].filter(Boolean).join(" ");
 
   return (
-    <Card>
-      <CardContent className="space-y-6 text-center">
-        {/* Verb Information */}
-        <div className="space-y-2">
-          <p className="text-muted-foreground m-0 p-0 text-xs">
-            {currentVerb.kana}
-          </p>
-          <h2 className="text-xl font-bold">{currentVerb.dictionary} </h2>
-          <p>{currentVerb.meaning}</p>
-
-          <div className="flex justify-center gap-2">
-            {currentVerb.JLPTLevel && (
-              <Badge
-                className={`${JLPTColor(currentVerb.JLPTLevel)} text-primary`}
-              >
-                {verbCategories.find(({ id }) => id === currentVerb.JLPTLevel)?.label}
-              </Badge>
-            )}
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Badge variant="outline">
-                    {verbTypeLabels[currentVerb.type]}
-                  </Badge>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-72">
-                  <p>
-                    {
-                      verbTypeOptions.find((t) => t.id === currentVerb.type)
-                        ?.longDescription
-                    }
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Badge variant="outline">
-                    {transitivityLabels[currentVerb.transitivity]}
-                  </Badge>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-72">
-                  <p>
-                    {
-                      transitivityOptions.find(
-                        (t) => t.id === currentVerb.transitivity,
-                      )?.longDescription
-                    }
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="bg-border mx-auto h-px w-3/4"></div>
-
-        {/* Instructions */}
-        <div className="space-y-4">
-          <h2 className="font-medium">Conjugate To:</h2>
-          <div className="flex flex-wrap justify-center gap-4">
-            <div className="flex flex-col items-center gap-1">
-              <span className="text-muted-foreground text-sm">Tense</span>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Badge variant="outline" className="text-sm">
-                      {tense}
-                    </Badge>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-72">
-                    <p>
-                      {
-                        tenseOptions.find((t) => t.id === tense)
-                          ?.longDescription
-                      }
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-
-            {currentTenseOption?.hasPolarity && (
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-muted-foreground text-sm">Polarity</span>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Badge variant="outline" className="text-sm">
-                        {polarity}
-                      </Badge>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-72">
-                      <p>
-                        {
-                          polarityOptions.find((p) => p.id === polarity)
-                            ?.longDescription
-                        }
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-            )}
-
-            {currentTenseOption?.hasFormality && (
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-muted-foreground text-sm">Formality</span>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Badge variant="outline" className="text-sm">
-                        {formality}
-                      </Badge>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-72">
-                      <p>
-                        {
-                          formalityOptions.find((f) => f.id === formality)
-                            ?.longDescription
-                        }
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Answer Display */}
-        {correctAnswer && (
-          <div className={cn(isCorrect ? "text-correct" : "text-incorrect")}>
-            <p className="text-muted-foreground mb-4 text-sm">
-              Correct Answer:
-            </p>
-            <p className="text-muted-foreground m-0 p-0 text-xs">
-              {correctAnswer[1]}
-            </p>
-            <p className="text-xl font-medium">{correctAnswer[0]}</p>
-          </div>
-        )}
-
-        {/* Jisho Lookup Button */}
-        <div>
-          <Link
-            href={`https://jisho.org/search/${currentVerb.dictionary}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Look up on Jisho.org"
-          >
-            <Button variant="ghost" size="sm">
-              <ExternalLink className="mr-2 h-4 w-4" />
-              <span>Look up on Jisho</span>
-            </Button>
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="practice-paper border-b px-4 py-5 text-center sm:px-7 sm:py-7">
+      <div className="mb-4 flex flex-wrap justify-center gap-2">
+        {level && <span className="rounded-md border border-primary/25 bg-card px-2 py-0.5 text-xs font-semibold text-primary">{level}</span>}
+        <span className="rounded-md border bg-card px-2 py-0.5 text-xs text-muted-foreground" lang="ja">{verbTypeLabels[currentVerb.type]}</span>
+      </div>
+      {currentVerb.kana !== currentVerb.dictionary && <p className="text-sm text-muted-foreground" lang="ja">{currentVerb.kana}</p>}
+      <h3 id="drill-prompt" tabIndex={-1} lang="ja" className="study-japanese my-1 outline-none text-[2.35rem] leading-tight font-medium sm:text-5xl">{currentVerb.dictionary}</h3>
+      <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">{currentVerb.meaning}</p>
+      <div className="mx-auto mt-5 flex w-fit flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl border bg-card px-3 py-2">
+        <span className="text-sm">Conjugate to</span>
+        <strong className="text-sm font-semibold text-primary">{form?.label ?? tense}</strong>
+        {modifiers && <span className="text-sm text-muted-foreground">· {modifiers}</span>}
+      </div>
+    </div>
   );
 }

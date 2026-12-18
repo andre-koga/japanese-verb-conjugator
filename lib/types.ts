@@ -98,6 +98,7 @@ export interface GameStateVariables {
   currentVerb: JapaneseVerb | null;
   isCorrect: boolean;
   showAnswer: boolean;
+  answerRevealed: boolean;
   score: number;
   totalQuestions: number;
   tenseStats: Record<Tense, { correct: number; total: number }>;
@@ -121,6 +122,7 @@ export interface GameState extends GameStateVariables {
   toggleOptionsMenu: () => void; // Toggle options visibility
   newQuestion: () => void;
   checkAnswer: (answer: string) => void;
+  revealAnswer: () => void;
   resetGame: () => void;
   clearStorage: () => void; // Clear all storage and reset to defaults
   setCurrentAnswer: (answer: string) => void;

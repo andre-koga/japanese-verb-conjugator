@@ -18,7 +18,7 @@ export default function LightSwitch() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon">
+        <Button variant="ghost" size="icon" className="size-11">
           <Sun className="block dark:hidden" />
           <Moon className="hidden dark:block" />
           <span className="sr-only">Toggle theme</span>
